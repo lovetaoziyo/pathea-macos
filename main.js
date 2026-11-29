@@ -118,10 +118,12 @@ function findOpenVpn() {
   const bundled = path.join(getOpenVpnDir(), 'openvpn');
   if (fs.existsSync(bundled)) return bundled;
   const candidates = [
-    '/opt/homebrew/bin/openvpn',   // Apple Silicon Homebrew
-    '/usr/local/bin/openvpn',      // Intel Homebrew
-    '/usr/local/sbin/openvpn',
-    '/opt/local/bin/openvpn',      // MacPorts
+    '/opt/homebrew/sbin/openvpn',  // Apple Silicon Homebrew（实际在 sbin）
+    '/opt/homebrew/bin/openvpn',
+    '/usr/local/sbin/openvpn',     // Intel Homebrew
+    '/usr/local/bin/openvpn',
+    '/opt/local/sbin/openvpn',     // MacPorts
+    '/opt/local/bin/openvpn',
     '/usr/sbin/openvpn'
   ];
   for (const p of candidates) {

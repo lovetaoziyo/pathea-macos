@@ -1,6 +1,6 @@
 #!/bin/bash
 # 把 Homebrew 安装的 OpenVPN 及其 dylib 依赖打包到 resources/openvpn/
-set -euo pipefail
+set -e
 
 BIN="$(which openvpn)"
 BUNDLE="resources/openvpn"
@@ -13,9 +13,10 @@ cp "$BIN" "$BUNDLE/openvpn"
 for pass in 1 2 3 4 5; do
   for f in "$BUNDLE"/openvpn "$BUNDLE"/*.dylib; do
     [ -f "$f" ] || continue
-    otool -L "$f" | awk '{print $1}' | grep -E '^/(opt/homebrew|usr/local|opt/local)/' | while read -r dep; do
+    otool -L "$f" | awk '{print $1}' | grep -E '^/(opt/homebrew|usr/local|opt/local)/' > /tmp/deps.txt || true
+    while read -r dep; do
       cp -n "$dep" "$BUNDLE/" 2>/dev/null || true
-    done
+    done < /tmp/deps.txt
   done
 done
 
@@ -24,17 +25,19 @@ for f in "$BUNDLE"/openvpn "$BUNDLE"/*.dylib; do
   [ -f "$f" ] || continue
   base="$(basename "$f")"
   install_name_tool -id "@executable_path/$base" "$f" 2>/dev/null || true
-  otool -L "$f" | awk '{print $1}' | grep -E '^/(opt/homebrew|usr/local|opt/local)/' | while read -r dep; do
+  otool -L "$f" | awk '{print $1}' | grep -E '^/(opt/homebrew|usr/local|opt/local)/' > /tmp/deps.txt || true
+  while read -r dep; do
     install_name_tool -change "$dep" "@executable_path/$(basename "$dep")" "$f" || true
-  done
+  done < /tmp/deps.txt
 done
 
 # ad-hoc 签名（arm64 必需）
 for f in "$BUNDLE"/openvpn "$BUNDLE"/*.dylib; do
+  [ -f "$f" ] || continue
   codesign --force --sign - "$f" 2>/dev/null || true
 done
 
 echo "=== bundled files ==="
 ls -la "$BUNDLE"
 echo "=== openvpn dependencies ==="
-otool -L "$BUNDLE/openvpn"
+otool -L "$BUNDLE/openvpn" || true
