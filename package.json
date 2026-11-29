@@ -17,8 +17,7 @@
     "mac": {
       "target": ["dmg", "zip"],
       "icon": "resources/icon.png",
-      "category": "public.app-category.utilities",
-      "arch": ["arm64", "x64"]
+      "category": "public.app-category.utilities"
     },
     "files": [
       "main.js",
