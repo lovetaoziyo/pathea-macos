@@ -107,8 +107,16 @@ function loadCredentials() {
   }
 }
 
-// 查找系统 OpenVPN（Homebrew 等）
+function getOpenVpnDir() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'openvpn')
+    : path.join(__dirname, 'resources', 'openvpn');
+}
+
+// 优先用打包的 OpenVPN，找不到再用系统 OpenVPN（Homebrew 等）
 function findOpenVpn() {
+  const bundled = path.join(getOpenVpnDir(), 'openvpn');
+  if (fs.existsSync(bundled)) return bundled;
   const candidates = [
     '/opt/homebrew/bin/openvpn',   // Apple Silicon Homebrew
     '/usr/local/bin/openvpn',      // Intel Homebrew
