@@ -1,0 +1,37 @@
+{
+  "name": "pathea-assistant",
+  "version": "1.0.0",
+  "description": "帕斯亚助手 macOS 端",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.pathea.assistant",
+    "productName": "PatheaAssistant",
+    "mac": {
+      "target": ["dmg", "zip"],
+      "icon": "resources/icon.png",
+      "category": "public.app-category.utilities",
+      "arch": ["arm64", "x64"]
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "renderer.js",
+      "i18n.js"
+    ],
+    "extraResources": [
+      { "from": "resources/icon.png", "to": "icon.png" },
+      { "from": "resources/pathea.ovpn", "to": "pathea.ovpn" },
+      { "from": "resources/main1.cer", "to": "main1.cer" }
+    ]
+  }
+}
