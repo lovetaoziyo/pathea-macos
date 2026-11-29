@@ -1,8 +1,9 @@
 #!/bin/bash
-# 把 Homebrew 安装的 OpenVPN 及其 dylib 依赖打包到 resources/openvpn/
+# 把 OpenVPN 及其 dylib 依赖打包到 resources/openvpn/
+# 用法: bundle-openvpn.sh [openvpn二进制路径]（默认 which openvpn）
 set -e
 
-BIN="$(which openvpn)"
+BIN="${1:-$(which openvpn)}"
 BUNDLE="resources/openvpn"
 mkdir -p "$BUNDLE"
 

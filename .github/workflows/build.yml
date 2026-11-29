@@ -51,8 +51,25 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install Rosetta 2
+        run: softwareupdate --install-rosetta --agree-to-license || true
+
+      - name: Install Intel Homebrew
+        run: |
+          if [ ! -x /usr/local/bin/brew ]; then
+            NONINTERACTIVE=1 arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          fi
+
+      - name: Build x64 OpenVPN from source
+        run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          arch -x86_64 /usr/local/bin/brew install openvpn
+
       - name: Install dependencies
         run: npm install
+
+      - name: Bundle OpenVPN (x64)
+        run: bash scripts/bundle-openvpn.sh /usr/local/sbin/openvpn
 
       - name: Build x64
         run: npx electron-builder --mac --x64 --publish never
