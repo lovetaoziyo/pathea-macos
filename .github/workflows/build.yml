@@ -41,7 +41,7 @@ jobs:
           if-no-files-found: error
 
   x64:
-    runs-on: macos-13
+    runs-on: macos-14
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,14 +51,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install OpenVPN
-        run: brew install openvpn
-
       - name: Install dependencies
         run: npm install
-
-      - name: Bundle OpenVPN
-        run: bash scripts/bundle-openvpn.sh
 
       - name: Build x64
         run: npx electron-builder --mac --x64 --publish never
